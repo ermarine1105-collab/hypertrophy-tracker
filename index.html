@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hypertrophy Volume Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .banner {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            font-size: 1.05em;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #dc2626;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .workout-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .workout-btn {
+            padding: 20px;
+            background: #f0f0f0;
+            border: 3px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .workout-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .workout-btn.active {
+            background: #dc2626;
+            color: white;
+            border-color: #dc2626;
+        }
+
+        .workout-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .workout-desc {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .exercise-list {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .exercise-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #dc2626;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .exercise-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .exercise-item.active {
+            background: #dc2626;
+            color: white;
+            border-left-color: #991b1b;
+        }
+
+        .exercise-name {
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .exercise-details {
+            font-size: 0.85em;
+            opacity: 0.7;
+            margin-top: 3px;
+        }
+
+        .set-input-section {
+            margin-top: 20px;
+        }
+
+        .set-row {
+            display: grid;
+            grid-template-columns: auto 100px 80px 150px auto auto;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .set-row input, .set-row select {
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+        }
+
+        .set-row select {
+            font-size: 0.9em;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #991b1b;
+            transform: translateY(-1px);
+        }
+
+        .btn-add {
+            background: #28a745;
+        }
+
+        .btn-add:hover {
+            background: #218838;
+        }
+
+        .btn-remove {
+            background: #dc3545;
+            padding: 6px 10px;
+            font-size: 0.8em;
+        }
+
+        .btn-remove:hover {
+            background: #c82333;
+        }
+
+        .btn-save-set {
+            background: #28a745;
+            padding: 6px 10px;
+            font-size: 0.8em;
+        }
+
+        .btn-save-set:hover {
+            background: #218838;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #1a1a1a 0%, #dc2626 100%);
+            padding: 20px;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-top: 20px;
+        }
+
+        .history-log {
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .history-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid #dc2626;
+        }
+
+        .history-date {
+            font-weight: 700;
+            color: #dc2626;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .history-workout {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .history-exercise {
+            color: #333;
+            font-weight: 600;
+            margin-top: 8px;
+            margin-bottom: 3px;
+        }
+
+        .history-sets {
+            color: #666;
+            font-size: 0.85em;
+            margin-left: 15px;
+        }
+
+        .history-volume {
+            color: #dc2626;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .history-delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .history-delete-btn:hover {
+            background: #c82333;
+        }
+
+        .rest-timer {
+            background: linear-gradient(135deg, #1a1a1a 0%, #dc2626 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+        }
+
+        .rest-timer.complete {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .rest-timer-display {
+            font-size: 3em;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .rest-timer-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .rest-timer-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .rest-timer-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Remove number input spinners */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .set-row {
+                grid-template-columns: 1fr;
+            }
+
+            .workout-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💪 Hypertrophy Volume Tracker</h1>
+        
+        <div class="banner">
+            ⚡ Progressive overload through volume - control the eccentric, add reps/sets/weight each session
+        </div>
+
+        <div class="card">
+            <h2>Select Workout</h2>
+            <div class="workout-selector">
+                <div class="workout-btn" onclick="selectWorkout('upperA')">
+                    <div class="workout-title">Upper A</div>
+                    <div class="workout-desc">Horizontal Push/Pull Focus</div>
+                </div>
+                <div class="workout-btn" onclick="selectWorkout('lowerA')">
+                    <div class="workout-title">Lower A</div>
+                    <div class="workout-desc">Quad Emphasis</div>
+                </div>
+                <div class="workout-btn" onclick="selectWorkout('upperB')">
+                    <div class="workout-title">Upper B</div>
+                    <div class="workout-desc">Vertical Push/Pull Focus</div>
+                </div>
+                <div class="workout-btn" onclick="selectWorkout('lowerB')">
+                    <div class="workout-title">Lower B</div>
+                    <div class="workout-desc">Hamstring/Glute Emphasis</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="exerciseSection" style="display: none;">
+            <div class="card">
+                <h2 id="workoutTitle">Exercises</h2>
+                <div id="exerciseList" class="exercise-list"></div>
+            </div>
+        </div>
+
+        <div id="loggingSection" style="display: none;">
+            <div class="card">
+                <h2 id="exerciseTitle">Exercise</h2>
+                
+                <div id="restTimerContainer" style="display: none;"></div>
+                
+                <div id="progressionGuidance"></div>
+                
+                <div class="set-input-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3>Log Sets</h3>
+                        <button class="btn btn-add" onclick="addSet()">+ Add Set</button>
+                    </div>
+                    
+                    <div id="setInputs"></div>
+                    
+                    <button class="btn" onclick="logExercise()" style="width: 100%; margin-top: 15px; padding: 15px; font-size: 1.1em;">
+                        Save Exercise
+                    </button>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Today's Volume</div>
+                        <div class="stat-value" id="statTodayVolume">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Last Session Volume</div>
+                        <div class="stat-value" id="statLastVolume">—</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Volume Change</div>
+                        <div class="stat-value" id="statVolumeChange">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Volume Progress</h2>
+                <div class="chart-container">
+                    <canvas id="progressChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Workout History</h2>
+            <div id="historyLog" class="history-log">
+                <p style="color: #999; text-align: center;">No workouts logged yet</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentWorkout = null;
+        let currentExercise = null;
+        let tempSets = [];
+        let chart = null;
+        let restTimerInterval = null;
+        let restTimeRemaining = 0;
+
+        const workoutPrograms = {
+            upperA: {
+                name: 'Upper A - Horizontal Push/Pull',
+                exercises: [
+                    { id: 'benchPress', name: 'Barbell Bench Press', sets: 3, reps: '8-10', tempo: '2-1-3-0' },
+                    { id: 'barbellRow', name: 'Barbell Row', sets: 3, reps: '8-10', tempo: '2-1-3-0' },
+                    { id: 'dbOhp', name: 'DB Overhead Press', sets: 3, reps: '10-12', tempo: '2-0-3-0' },
+                    { id: 'lateralRaise', name: 'DB Lateral Raises', sets: 3, reps: '12-15', tempo: '1-1-2-0' },
+                    { id: 'dips', name: 'Dips', sets: 3, reps: '8-12', tempo: '2-1-3-0' }
+                ]
+            },
+            lowerA: {
+                name: 'Lower A - Quad Emphasis',
+                exercises: [
+                    { id: 'squat', name: 'Barbell Squat', sets: 4, reps: '8-10', tempo: '2-0-3-0' },
+                    { id: 'rdl', name: 'Romanian Deadlift', sets: 3, reps: '10-12', tempo: '1-1-3-0' },
+                    { id: 'bulgarianSplit', name: 'Bulgarian Split Squat', sets: 3, reps: '10-12/leg', tempo: '2-0-3-0' },
+                    { id: 'legRaise', name: 'Hanging Leg Raises', sets: 3, reps: '12-15', tempo: '1-1-2-0' }
+                ]
+            },
+            upperB: {
+                name: 'Upper B - Vertical Push/Pull',
+                exercises: [
+                    { id: 'ohp', name: 'Barbell Overhead Press', sets: 3, reps: '8-10', tempo: '2-0-3-0' },
+                    { id: 'pullups', name: 'Pull-ups', sets: 3, reps: '6-10', tempo: '1-0-3-0' },
+                    { id: 'dbIncline', name: 'DB Incline Bench', sets: 3, reps: '10-12', tempo: '2-0-3-0' },
+                    { id: 'dbCurl', name: 'DB Curls', sets: 3, reps: '12-15', tempo: '1-1-2-0' },
+                    { id: 'skullCrusher', name: 'DB Skull Crushers', sets: 3, reps: '12-15', tempo: '1-0-3-0' }
+                ]
+            },
+            lowerB: {
+                name: 'Lower B - Hamstring/Glute Emphasis',
+                exercises: [
+                    { id: 'deadlift', name: 'Barbell Deadlift', sets: 3, reps: '6-8', tempo: '1-0-3-0' },
+                    { id: 'gobletSquat', name: 'DB Goblet Squat', sets: 3, reps: '12-15', tempo: '2-1-3-0' },
+                    { id: 'singleLegRdl', name: 'Single-leg RDL (DB)', sets: 3, reps: '10-12/leg', tempo: '1-0-3-0' },
+                    { id: 'plank', name: 'Plank Variations', sets: 3, reps: '30-60sec', tempo: 'N/A' }
+                ]
+            }
+        };
+
+        let workoutData = {};
+
+        // Initialize data structure
+        Object.keys(workoutPrograms).forEach(workoutKey => {
+            workoutPrograms[workoutKey].exercises.forEach(ex => {
+                workoutData[ex.id] = { sessions: [] };
+            });
+        });
+
+        const tempoOptions = [
+            { value: '2-0-2-0', label: 'Standard (2-0-2-0) - 2sec up, 2sec down' },
+            { value: '2-1-3-0', label: 'Hypertrophy (2-1-3-0) - 2sec up, 3sec down' },
+            { value: '1-1-4-0', label: 'Eccentric Focus (1-1-4-0) - 1sec up, 4sec down' },
+            { value: 'X-0-1-0', label: 'Explosive (X-0-1-0) - Explosive up, controlled down' }
+        ];
+
+        function loadData() {
+            const saved = localStorage.getItem('hypertrophyTrackerData');
+            if (saved) {
+                workoutData = JSON.parse(saved);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('hypertrophyTrackerData', JSON.stringify(workoutData));
+        }
+
+        function selectWorkout(workoutKey) {
+            currentWorkout = workoutKey;
+            currentExercise = null;
+            
+            document.querySelectorAll('.workout-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.workout-btn').classList.add('active');
+            
+            const workout = workoutPrograms[workoutKey];
+            document.getElementById('workoutTitle').textContent = workout.name;
+            
+            const exerciseList = document.getElementById('exerciseList');
+            exerciseList.innerHTML = '';
+            
+            workout.exercises.forEach(ex => {
+                const div = document.createElement('div');
+                div.className = 'exercise-item';
+                div.onclick = () => selectExercise(ex.id);
+                div.innerHTML = `
+                    <div>
+                        <div class="exercise-name">${ex.name}</div>
+                        <div class="exercise-details">${ex.sets} sets × ${ex.reps} reps | Tempo: ${ex.tempo}</div>
+                    </div>
+                `;
+                exerciseList.appendChild(div);
+            });
+            
+            document.getElementById('exerciseSection').style.display = 'block';
+            document.getElementById('loggingSection').style.display = 'none';
+        }
+
+        function selectExercise(exerciseId) {
+            currentExercise = exerciseId;
+            tempSets = [];
+            
+            // Stop any active rest timer
+            stopRestTimer();
+            document.getElementById('restTimerContainer').style.display = 'none';
+            
+            document.querySelectorAll('.exercise-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.exercise-item').classList.add('active');
+            
+            const exercise = findExercise(exerciseId);
+            document.getElementById('exerciseTitle').textContent = exercise.name;
+            
+            document.getElementById('loggingSection').style.display = 'block';
+            
+            // Clear existing set inputs from DOM
+            document.getElementById('setInputs').innerHTML = '';
+            
+            // Calculate recommended weight
+            const recommendedWeight = getRecommendedWeight(exerciseId, exercise);
+            
+            // Show progressive overload recommendation and warm-up calculator
+            displayProgressionGuidance(exerciseId, exercise);
+            
+            // Generate initial set rows with recommended weight pre-filled
+            for (let i = 0; i < exercise.sets; i++) {
+                addSet(recommendedWeight);
+            }
+            
+            // Update warm-up calculator with recommended weight
+            updateWarmupCalculator(recommendedWeight, exercise);
+            
+            updateStats();
+            updateChart();
+        }
+
+        function isCompoundExercise(exerciseName) {
+            const compounds = ['squat', 'deadlift', 'bench', 'press', 'row', 'pull-up'];
+            const name = exerciseName.toLowerCase();
+            return compounds.some(compound => name.includes(compound));
+        }
+
+        function getRestDuration(exerciseName) {
+            return isCompoundExercise(exerciseName) ? 60 : 40;
+        }
+
+        function startRestTimer(duration, setNumber, totalSets) {
+            // Don't start timer if this is the final set
+            if (setNumber >= totalSets) {
+                return;
+            }
+
+            stopRestTimer(); // Clear any existing timer
+            
+            restTimeRemaining = duration;
+            const container = document.getElementById('restTimerContainer');
+            container.style.display = 'block';
+            
+            updateRestTimerDisplay(setNumber, totalSets);
+            
+            restTimerInterval = setInterval(() => {
+                restTimeRemaining--;
+                updateRestTimerDisplay(setNumber, totalSets);
+                
+                if (restTimeRemaining <= 0) {
+                    completeRestTimer();
+                }
+            }, 1000);
+        }
+
+        function updateRestTimerDisplay(setNumber, totalSets) {
+            const container = document.getElementById('restTimerContainer');
+            const minutes = Math.floor(restTimeRemaining / 60);
+            const seconds = restTimeRemaining % 60;
+            const timeString = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            const isComplete = restTimeRemaining <= 0;
+            
+            container.innerHTML = `
+                <div class="rest-timer ${isComplete ? 'complete' : ''}">
+                    <div style="font-size: 1.1em; opacity: 0.9;">Rest Period</div>
+                    <div class="rest-timer-display">${timeString}</div>
+                    <div style="font-size: 0.9em; opacity: 0.8;">Completed Set ${setNumber} of ${totalSets}</div>
+                    ${!isComplete ? `
+                        <div class="rest-timer-controls">
+                            <button class="rest-timer-btn" onclick="skipRest()">Skip Rest</button>
+                            <button class="rest-timer-btn" onclick="addRestTime()">+30s</button>
+                        </div>
+                    ` : `
+                        <div style="margin-top: 15px; font-size: 1.2em;">✓ Rest Complete - Ready for Set ${setNumber + 1}</div>
+                    `}
+                </div>
+            `;
+        }
+
+        function completeRestTimer() {
+            stopRestTimer();
+            // Play audio notification
+            playRestCompleteSound();
+        }
+
+        function stopRestTimer() {
+            if (restTimerInterval) {
+                clearInterval(restTimerInterval);
+                restTimerInterval = null;
+            }
+            restTimeRemaining = 0;
+        }
+
+        function skipRest() {
+            const container = document.getElementById('restTimerContainer');
+            container.style.display = 'none';
+            stopRestTimer();
+        }
+
+        function addRestTime() {
+            restTimeRemaining += 30;
+            // Update display immediately
+            const exercise = findExercise(currentExercise);
+            const completedSets = tempSets.filter(s => s.reps > 0).length;
+            updateRestTimerDisplay(completedSets, exercise.sets);
+        }
+
+        function playRestCompleteSound() {
+            // Create audio context and play beep
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800; // Hz
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.log('Audio playback not supported');
+            }
+        }
+
+        function getWeightIncrement(exerciseName) {
+            const name = exerciseName.toLowerCase();
+            
+            // Large compounds: +5 lbs
+            if (name.includes('squat') || name.includes('deadlift') || 
+                name.includes('bench press') && name.includes('barbell')) {
+                return 5;
+            }
+            
+            // Medium compounds: +5 lbs
+            if (name.includes('row') || name.includes('press') && name.includes('barbell')) {
+                return 5;
+            }
+            
+            // Isolation and DB movements: +2.5 lbs
+            return 2.5;
+        }
+
+        function getRecommendedWeight(exerciseId, exercise) {
+            const sessions = workoutData[exerciseId].sessions;
+            
+            if (sessions.length === 0) {
+                return null;
+            }
+            
+            const lastSession = sessions[sessions.length - 1];
+            const targetReps = parseInt(exercise.reps.split('-')[0]);
+            
+            const totalRepsCompleted = lastSession.sets.reduce((sum, set) => sum + set.reps, 0);
+            const totalRepsTarget = targetReps * lastSession.sets.length;
+            const repsMissed = totalRepsTarget - totalRepsCompleted;
+            const allSetsComplete = lastSession.sets.every(set => set.reps >= targetReps);
+            
+            const avgWeight = lastSession.sets.reduce((sum, set) => sum + set.weight, 0) / lastSession.sets.length;
+            const increment = getWeightIncrement(exercise.name);
+            
+            if (allSetsComplete) {
+                return Math.round((avgWeight + increment) * 2) / 2;
+            } else if (repsMissed <= 2) {
+                return avgWeight;
+            } else {
+                return avgWeight;
+            }
+        }
+
+        function displayProgressionGuidance(exerciseId, exercise) {
+            const sessions = workoutData[exerciseId].sessions;
+            const guidanceContainer = document.getElementById('progressionGuidance');
+            
+            if (sessions.length === 0) {
+                guidanceContainer.innerHTML = `
+                    <div style="background: #e5e7eb; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #6b7280;">
+                        <strong>First Time Logging This Exercise</strong><br>
+                        <span style="font-size: 0.9em; color: #374151;">Choose a challenging weight where you can complete all ${exercise.sets} sets × ${exercise.reps} reps with good form.</span>
+                    </div>
+                    <div id="warmupCalculatorDisplay"></div>
+                `;
+                return;
+            }
+            
+            const lastSession = sessions[sessions.length - 1];
+            const targetReps = parseInt(exercise.reps.split('-')[0]); // Use lower end of rep range
+            
+            // Analyze last session performance
+            const totalRepsCompleted = lastSession.sets.reduce((sum, set) => sum + set.reps, 0);
+            const totalRepsTarget = targetReps * lastSession.sets.length;
+            const repsMissed = totalRepsTarget - totalRepsCompleted;
+            const allSetsComplete = lastSession.sets.every(set => set.reps >= targetReps);
+            
+            // Get average weight from last session
+            const avgWeight = lastSession.sets.reduce((sum, set) => sum + set.weight, 0) / lastSession.sets.length;
+            
+            // Determine weight increment based on exercise type
+            const increment = getWeightIncrement(exercise.name);
+            
+            // Calculate recommendations
+            let recommendedWeight, recommendationType, alternativeWeight;
+            
+            if (allSetsComplete) {
+                recommendedWeight = Math.round((avgWeight + increment) * 2) / 2; // Round to nearest 2.5
+                recommendationType = 'increase';
+                alternativeWeight = Math.round((avgWeight + increment * 2) * 2) / 2;
+            } else if (repsMissed <= 2) {
+                recommendedWeight = avgWeight;
+                recommendationType = 'hold-close';
+                alternativeWeight = Math.round((avgWeight + increment) * 2) / 2;
+            } else {
+                recommendedWeight = avgWeight;
+                recommendationType = 'hold';
+                alternativeWeight = Math.round((avgWeight + increment) * 2) / 2;
+            }
+            
+            // Display last session summary
+            const lastSessionSummary = lastSession.sets.map((set, i) => 
+                `${set.weight}lbs × ${set.reps}`
+            ).join(', ');
+            
+            // Generate guidance HTML
+            let guidanceHTML = `
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #1a1a1a;">
+                    <div style="margin-bottom: 10px;">
+                        <strong>Last Workout:</strong> ${lastSession.sets.length} sets (${lastSessionSummary})
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <strong>Target:</strong> ${exercise.sets} sets × ${exercise.reps} reps
+                    </div>
+            `;
+            
+            if (recommendationType === 'increase') {
+                guidanceHTML += `
+                    <div style="background: #d4edda; padding: 12px; border-radius: 6px; margin-top: 10px; border: 2px solid #28a745;">
+                        <div style="color: #155724; font-weight: 600; margin-bottom: 5px;">
+                            ✓ All reps completed! Time to progress.
+                        </div>
+                        <div style="font-size: 0.95em; color: #155724;">
+                            <strong>Recommended:</strong> ${recommendedWeight} lbs (+${increment} lbs)<br>
+                            <strong>If feeling strong:</strong> ${alternativeWeight} lbs (+${increment * 2} lbs)
+                        </div>
+                    </div>
+                `;
+            } else if (recommendationType === 'hold-close') {
+                guidanceHTML += `
+                    <div style="background: #fff3cd; padding: 12px; border-radius: 6px; margin-top: 10px; border: 2px solid #ffc107;">
+                        <div style="color: #856404; font-weight: 600; margin-bottom: 5px;">
+                            ⚠ Missed ${repsMissed} rep(s) - close to target
+                        </div>
+                        <div style="font-size: 0.95em; color: #856404;">
+                            <strong>Recommended:</strong> Hold at ${recommendedWeight} lbs<br>
+                            <strong>If feeling strong:</strong> Increase to ${alternativeWeight} lbs (+${increment} lbs)
+                        </div>
+                    </div>
+                `;
+            } else {
+                guidanceHTML += `
+                    <div style="background: #f8d7da; padding: 12px; border-radius: 6px; margin-top: 10px; border: 2px solid #dc3545;">
+                        <div style="color: #721c24; font-weight: 600; margin-bottom: 5px;">
+                            ⚠ Missed ${repsMissed} reps - build volume first
+                        </div>
+                        <div style="font-size: 0.95em; color: #721c24;">
+                            <strong>Recommended:</strong> Hold at ${recommendedWeight} lbs<br>
+                            <strong>If feeling strong:</strong> Try ${alternativeWeight} lbs (+${increment} lbs) but prioritize form
+                        </div>
+                    </div>
+                `;
+            }
+            
+            guidanceHTML += '</div>';
+            guidanceHTML += '<div id="warmupCalculatorDisplay"></div>';
+            
+            guidanceContainer.innerHTML = guidanceHTML;
+        }
+
+        function updateWarmupCalculator(workingWeight, exercise) {
+            const displayDiv = document.getElementById('warmupCalculatorDisplay');
+            
+            if (!displayDiv) return;
+            
+            if (!workingWeight || workingWeight <= 0) {
+                displayDiv.innerHTML = `
+                    <div style="background: #f3f4f6; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #9ca3af;">
+                        <strong>⚠ Warm-up Reminder</strong><br>
+                        <span style="font-size: 0.9em; color: #4b5563;">
+                            Warm-ups will calculate automatically based on your working weight.
+                        </span>
+                    </div>
+                `;
+                return;
+            }
+            
+            const isCompound = isCompoundExercise(exercise.name);
+            
+            let warmupHTML = `
+                <div style="background: #fee2e2; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #dc2626;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <strong>🔥 Warm-up Protocol (Working Weight: ${workingWeight} lbs)</strong>
+                        <label style="font-size: 0.9em; cursor: pointer;">
+                            <input type="checkbox" id="warmupCheck" style="margin-right: 5px; transform: scale(1.2);">
+                            Completed
+                        </label>
+                    </div>
+            `;
+            
+            if (isCompound) {
+                warmupHTML += `
+                    <div style="font-size: 0.9em; color: #991b1b; line-height: 1.8;">
+                        <div>• Empty bar × 10-12 reps (movement prep)</div>
+                        <div>• ${Math.round(workingWeight * 0.5 * 2) / 2} lbs (50%) × 8 reps</div>
+                        <div>• ${Math.round(workingWeight * 0.75 * 2) / 2} lbs (75%) × 5 reps</div>
+                        <div>• ${Math.round(workingWeight * 0.9 * 2) / 2} lbs (90%) × 2-3 reps</div>
+                    </div>
+                `;
+            } else {
+                warmupHTML += `
+                    <div style="font-size: 0.9em; color: #991b1b; line-height: 1.8;">
+                        <div>• ${Math.round(workingWeight * 0.5 * 2) / 2} lbs (50%) × 10 reps</div>
+                    </div>
+                `;
+            }
+            
+            warmupHTML += '</div>';
+            displayDiv.innerHTML = warmupHTML;
+        }
+
+        function generateWarmupCalculator(workingWeight, exercise) {
+            // This function is now deprecated but kept for compatibility
+            return '<div id="warmupCalculatorDisplay"></div>';
+        }
+
+        function findExercise(exerciseId) {
+            for (let workoutKey in workoutPrograms) {
+                const found = workoutPrograms[workoutKey].exercises.find(ex => ex.id === exerciseId);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        function addSet(prefilledWeight = null) {
+            const setNum = tempSets.length + 1;
+            tempSets.push({ weight: prefilledWeight || 0, reps: 0, tempo: '2-1-3-0' });
+            
+            const container = document.getElementById('setInputs');
+            const setRow = document.createElement('div');
+            setRow.className = 'set-row';
+            setRow.id = `set-${setNum}`;
+            
+            const tempoOptionsHTML = tempoOptions.map(opt => 
+                `<option value="${opt.value}" ${opt.value === '2-1-3-0' ? 'selected' : ''}>${opt.label}</option>`
+            ).join('');
+            
+            setRow.innerHTML = `
+                <strong>Set ${setNum}</strong>
+                <input type="number" placeholder="Weight" value="${prefilledWeight || ''}" data-set="${setNum-1}" data-field="weight" step="2.5">
+                <input type="number" placeholder="Reps" data-set="${setNum-1}" data-field="reps" min="0">
+                <select data-set="${setNum-1}" data-field="tempo">
+                    ${tempoOptionsHTML}
+                </select>
+                <button class="btn btn-save-set" onclick="saveIndividualSet(${setNum-1})">Save</button>
+                <button class="btn btn-remove" onclick="removeSet(${setNum})">Remove</button>
+            `;
+            container.appendChild(setRow);
+            
+            // Add event listeners
+            setRow.querySelectorAll('input, select').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    updateTempSets(e);
+                    // If Set 1 weight changes, update warm-up calculator
+                    if (setNum === 1 && input.dataset.field === 'weight') {
+                        const exercise = findExercise(currentExercise);
+                        updateWarmupCalculator(parseFloat(input.value), exercise);
+                    }
+                });
+            });
+        }
+
+        function saveIndividualSet(setIndex) {
+            if (!currentExercise) {
+                alert('No exercise selected');
+                return;
+            }
+
+            const set = tempSets[setIndex];
+            
+            if (!set.weight || set.weight <= 0 || !set.reps || set.reps <= 0) {
+                alert('Please enter valid weight and reps before saving');
+                return;
+            }
+
+            // Create a session with just this one set
+            const session = {
+                date: new Date().toISOString(),
+                workout: currentWorkout,
+                sets: [set],
+                volume: set.weight * set.reps
+            };
+
+            workoutData[currentExercise].sessions.push(session);
+            saveData();
+            
+            const exercise = findExercise(currentExercise);
+            alert(`Set ${setIndex + 1} saved for ${exercise.name}!\nWeight: ${set.weight} lbs × ${set.reps} reps\nVolume: ${session.volume} lbs`);
+            
+            // Update displays
+            updateStats();
+            updateChart();
+            updateHistory();
+        }
+
+        function updateTempSets(event) {
+            const setIndex = parseInt(event.target.dataset.set);
+            const field = event.target.dataset.field;
+            const value = field === 'tempo' ? event.target.value : parseFloat(event.target.value) || 0;
+            
+            tempSets[setIndex][field] = value;
+            
+            // Update today's volume display
+            const volume = calculateVolume(tempSets);
+            document.getElementById('statTodayVolume').textContent = volume;
+            
+            // If reps were just entered, trigger rest timer
+            if (field === 'reps' && value > 0 && tempSets[setIndex].weight > 0) {
+                const exercise = findExercise(currentExercise);
+                const restDuration = getRestDuration(exercise.name);
+                const completedSets = tempSets.filter(s => s.reps > 0).length;
+                startRestTimer(restDuration, completedSets, exercise.sets);
+            }
+        }
+
+        function removeSet(setNum) {
+            if (tempSets.length <= 1) {
+                alert('Must have at least one set');
+                return;
+            }
+            
+            tempSets.splice(setNum - 1, 1);
+            document.getElementById(`set-${setNum}`).remove();
+            
+            // Renumber remaining sets
+            const container = document.getElementById('setInputs');
+            container.innerHTML = '';
+            tempSets.forEach((set, i) => {
+                const setRow = document.createElement('div');
+                setRow.className = 'set-row';
+                setRow.id = `set-${i+1}`;
+                
+                const tempoOptionsHTML = tempoOptions.map(opt => 
+                    `<option value="${opt.value}" ${opt.value === set.tempo ? 'selected' : ''}>${opt.label}</option>`
+                ).join('');
+                
+                setRow.innerHTML = `
+                    <strong>Set ${i+1}</strong>
+                    <input type="number" placeholder="Weight" value="${set.weight || ''}" data-set="${i}" data-field="weight" step="2.5">
+                    <input type="number" placeholder="Reps" value="${set.reps || ''}" data-set="${i}" data-field="reps" min="0">
+                    <select data-set="${i}" data-field="tempo">
+                        ${tempoOptionsHTML}
+                    </select>
+                    <button class="btn btn-save-set" onclick="saveIndividualSet(${i})">Save</button>
+                    <button class="btn btn-remove" onclick="removeSet(${i+1})">Remove</button>
+                `;
+                container.appendChild(setRow);
+                
+                setRow.querySelectorAll('input, select').forEach(input => {
+                    input.addEventListener('change', updateTempSets);
+                });
+            });
+        }
+
+        function calculateVolume(sets) {
+            return sets.reduce((total, set) => total + (set.weight * set.reps), 0);
+        }
+
+        function logExercise() {
+            if (!currentExercise) {
+                alert('Please select an exercise');
+                return;
+            }
+            
+            const validSets = tempSets.filter(set => set.weight > 0 && set.reps > 0);
+            
+            if (validSets.length === 0) {
+                alert('Please log at least one set with weight and reps');
+                return;
+            }
+            
+            // Stop rest timer
+            stopRestTimer();
+            document.getElementById('restTimerContainer').style.display = 'none';
+            
+            const session = {
+                date: new Date().toISOString(),
+                workout: currentWorkout,
+                sets: validSets,
+                volume: calculateVolume(validSets)
+            };
+            
+            workoutData[currentExercise].sessions.push(session);
+            saveData();
+            
+            alert(`Exercise logged! Total volume: ${session.volume} lbs`);
+            
+            // Clear and reset with new recommended weight
+            tempSets = [];
+            document.getElementById('setInputs').innerHTML = '';
+            const exercise = findExercise(currentExercise);
+            const newRecommendedWeight = getRecommendedWeight(currentExercise, exercise);
+            
+            for (let i = 0; i < exercise.sets; i++) {
+                addSet(newRecommendedWeight);
+            }
+            
+            // Update guidance for next session
+            displayProgressionGuidance(currentExercise, exercise);
+            if (newRecommendedWeight) {
+                updateWarmupCalculator(newRecommendedWeight, exercise);
+            }
+            
+            updateStats();
+            updateChart();
+            updateHistory();
+        }
+
+        function updateStats() {
+            if (!currentExercise) return;
+            
+            const sessions = workoutData[currentExercise].sessions;
+            
+            const todayVolume = calculateVolume(tempSets);
+            document.getElementById('statTodayVolume').textContent = todayVolume;
+            
+            if (sessions.length > 0) {
+                const lastSession = sessions[sessions.length - 1];
+                document.getElementById('statLastVolume').textContent = lastSession.volume;
+                
+                if (todayVolume > 0) {
+                    const change = todayVolume - lastSession.volume;
+                    const changePercent = ((change / lastSession.volume) * 100).toFixed(1);
+                    const changeText = change >= 0 ? `+${change}` : change;
+                    document.getElementById('statVolumeChange').textContent = `${changeText} (${changePercent}%)`;
+                } else {
+                    document.getElementById('statVolumeChange').textContent = '—';
+                }
+            } else {
+                document.getElementById('statLastVolume').textContent = '—';
+                document.getElementById('statVolumeChange').textContent = '—';
+            }
+        }
+
+        function updateChart() {
+            if (!currentExercise) return;
+            
+            const sessions = workoutData[currentExercise].sessions;
+            
+            const labels = sessions.map(s => {
+                const date = new Date(s.date);
+                return `${date.getMonth()+1}/${date.getDate()}`;
+            });
+            
+            const data = sessions.map(s => s.volume);
+            
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            
+            if (chart) {
+                chart.destroy();
+            }
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Volume (lbs)',
+                        data: data,
+                        borderColor: '#dc2626',
+                        backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Volume (sets × reps × weight)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function deleteWorkoutSession(exerciseId, sessionDate) {
+            if (!confirm('Delete this workout session? This cannot be undone.')) {
+                return;
+            }
+            
+            const exercise = workoutData[exerciseId];
+            if (!exercise) return;
+            
+            // Find and remove the session
+            const sessionIndex = exercise.sessions.findIndex(s => s.date === sessionDate);
+            if (sessionIndex !== -1) {
+                exercise.sessions.splice(sessionIndex, 1);
+                saveData();
+                
+                // Update displays
+                updateStats();
+                updateChart();
+                updateHistory();
+                
+                alert('Workout session deleted');
+            }
+        }
+
+        function updateHistory() {
+            const container = document.getElementById('historyLog');
+            
+            // Collect all sessions across all exercises
+            let allSessions = [];
+            Object.keys(workoutData).forEach(exerciseId => {
+                workoutData[exerciseId].sessions.forEach(session => {
+                    const exercise = findExercise(exerciseId);
+                    allSessions.push({
+                        ...session,
+                        exerciseId: exerciseId,
+                        exerciseName: exercise ? exercise.name : exerciseId
+                    });
+                });
+            });
+            
+            if (allSessions.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center;">No workouts logged yet</p>';
+                return;
+            }
+            
+            // Sort by date descending
+            allSessions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Group by date and workout
+            const grouped = {};
+            allSessions.forEach(session => {
+                const dateKey = new Date(session.date).toLocaleDateString();
+                const workoutName = workoutPrograms[session.workout]?.name || session.workout;
+                const key = `${dateKey}_${session.workout}`;
+                
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        date: session.date,
+                        workout: workoutName,
+                        exercises: []
+                    };
+                }
+                
+                grouped[key].exercises.push(session);
+            });
+            
+            container.innerHTML = '';
+            
+            Object.values(grouped).forEach(group => {
+                const date = new Date(group.date);
+                const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+                
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                
+                let exercisesHTML = '';
+                group.exercises.forEach(ex => {
+                    const setsStr = ex.sets.map((s, i) => 
+                        `Set ${i+1}: ${s.weight}lbs × ${s.reps} (${s.tempo})`
+                    ).join('<br>');
+                    
+                    exercisesHTML += `
+                        <div class="history-exercise">${ex.exerciseName}</div>
+                        <div class="history-sets">${setsStr}</div>
+                        <div class="history-volume">Volume: ${ex.volume} lbs</div>
+                        <button class="history-delete-btn" onclick="deleteWorkoutSession('${ex.exerciseId}', '${ex.date}')">Delete</button>
+                    `;
+                });
+                
+                item.innerHTML = `
+                    <div class="history-date">${dateStr}</div>
+                    <div class="history-workout">${group.workout}</div>
+                    ${exercisesHTML}
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Initialize
+        loadData();
+        updateHistory();
+    </script>
+</body>
+</html>
